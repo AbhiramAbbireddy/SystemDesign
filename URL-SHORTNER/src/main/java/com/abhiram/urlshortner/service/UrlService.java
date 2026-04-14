@@ -1,0 +1,40 @@
+package com.abhiram.urlshortner.service;
+
+import com.abhiram.urlshortner.model.UrlMapping;
+import com.abhiram.urlshortner.repository.UrlRepository;
+import com.abhiram.urlshortner.util.ShortCodeGenerator;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+@Service
+public class UrlService {
+
+    @Autowired
+    private UrlRepository repo;
+
+    public String createShortUrl(String longUrl) {
+
+        String shortCode;
+
+        do {
+            shortCode = ShortCodeGenerator.generate();
+        } while (repo.findByShortCode(shortCode).isPresent());
+
+        UrlMapping entity = new UrlMapping();
+        entity.setLongUrl(longUrl);
+        entity.setShortCode(shortCode);
+        entity.setCreatedAt(LocalDateTime.now());
+
+        repo.save(entity);
+
+        return shortCode;
+    }
+
+    public String getLongUrl(String shortCode) {
+        return repo.findByShortCode(shortCode)
+                .map(UrlMapping::getLongUrl)
+                .orElseThrow();
+    }
+}
