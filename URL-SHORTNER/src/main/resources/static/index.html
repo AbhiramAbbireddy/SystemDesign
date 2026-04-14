@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Shortener</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 100px;
+        }
+        input {
+            width: 300px;
+            padding: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin-left: 10px;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>URL Shortener</h1>
+
+<input type="text" id="longUrl" placeholder="Enter long URL">
+<button onclick="shorten()">Shorten</button>
+
+<div id="result"></div>
+
+<script>
+    function shorten() {
+        const url = document.getElementById("longUrl").value;
+
+        if (!url || url.trim() === "") {
+            alert("Enter a valid URL");
+            return;
+        }
+
+        fetch("/shorten", {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain"
+            },
+            body: url
+        })
+            .then(res => res.text())
+            .then(data => {
+                const shortUrl = window.location.origin + "/" + data;
+
+                document.getElementById("result").innerHTML =
+                    `<a href="${shortUrl}" target="_blank">${shortUrl}</a>`;
+            });
+    }
+</script>
+
+</body>
+</html>

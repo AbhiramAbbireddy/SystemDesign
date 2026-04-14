@@ -5,8 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
-
 @RestController
 public class UrlController {
 
@@ -14,15 +12,21 @@ public class UrlController {
     private UrlService service;
 
     @PostMapping("/shorten")
-    public String shorten(@RequestBody String url) {
-        return service.createShortUrl(url);
+    public String shorten(@RequestBody String longUrl) {
+        return service.createShortUrl(longUrl);
     }
 
-    @GetMapping("/{code}")
-    public ResponseEntity<?> redirect(@PathVariable String code) {
-        String longUrl = service.getLongUrl(code);
+    @GetMapping("/{shortCode:[a-zA-Z0-9]{7}}")
+    public ResponseEntity<?> redirect(@PathVariable String shortCode) {
+
+        String longUrl = service.getLongUrl(shortCode);
+
+        if (longUrl == null) {
+            return ResponseEntity.status(404).body("URL not found");
+        }
+
         return ResponseEntity.status(302)
-                .location(URI.create(longUrl))
+                .header("Location", longUrl)
                 .build();
     }
 }
